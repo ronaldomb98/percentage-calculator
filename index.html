@@ -1,963 +1,1241 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-  <title>Calculadora de Porcentajes</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      touch-action: manipulation;
-    }
-
-    body {
-      font-family: 'Segoe UI', sans-serif;
-      background: #f0f2f5;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      transition: align-items 0.3s;
-    }
-
-    body.align-top {
-      align-items: flex-start;
-    }
-
-    body.align-bottom {
-      align-items: flex-end;
-    }
-
-    .container {
-      background: white;
-      border-radius: 16px;
-      padding: 32px 28px;
-      width: 100%;
-      max-width: 480px;
-      box-shadow: 0 4px 24px rgba(0,0,0,0.1);
-    }
-
-    h1 {
-      font-size: 1.5rem;
-      color: #1a1a2e;
-      margin-bottom: 24px;
-      text-align: center;
-    }
-
-    label {
-      display: block;
-      font-weight: 600;
-      color: #333;
-      margin-bottom: 6px;
-      font-size: 0.95rem;
-    }
-
-    .input-group {
-      margin-bottom: 16px;
-    }
-
-    /* ---- INPUT CON BOTÓN LIMPIAR ---- */
-    .input-wrapper {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .input-wrapper input[type="text"] {
-      width: 100%;
-      padding: 12px 48px 12px 16px;
-      font-size: 1.2rem;
-      border: 2px solid #ddd;
-      border-radius: 10px;
-      outline: none;
-      transition: border 0.2s;
-    }
-
-    .input-wrapper input[type="text"]:focus {
-      border-color: #4f46e5;
-    }
-
-    .input-wrapper input[readonly] {
-      background: #fafafa;
-      cursor: default;
-      caret-color: transparent;
-    }
-
-    .clear-btn {
-      position: absolute;
-      right: 10px;
-      background: #e5e7eb;
-      border: none;
-      border-radius: 6px;
-      width: 30px;
-      height: 30px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 1rem;
-      color: #6b7280;
-      transition: background 0.2s, color 0.2s;
-    }
-
-    .clear-btn:hover {
-      background: #dc2626;
-      color: white;
-    }
-
-    /* ---- RESULTADOS ---- */
-    .results {
-      margin-top: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .result-card {
-      background: #f5f3ff;
-      border-left: 4px solid #4f46e5;
-      border-radius: 10px;
-      padding: 14px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .result-card .label {
-      font-size: 0.95rem;
-      color: #555;
-      font-weight: 500;
-    }
-
-    .result-card .value {
-      font-size: 1.2rem;
-      font-weight: 700;
-      color: #4f46e5;
-    }
-
-    /* ---- TECLADO NUMÉRICO ---- */
-    .numpad-wrapper {
-      margin-top: 20px;
-      background: #ede9fe;
-      border-radius: 14px;
-      padding: 12px;
-      display: none;
-    }
-
-    .numpad-wrapper.visible {
-      display: block;
-    }
-
-    .numpad-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .numpad-key {
-      background: white;
-      border: 2px solid #e0e7ff;
-      border-radius: 10px;
-      font-size: 1.5rem;
-      font-weight: 500;
-      color: #1a1a2e;
-      padding: 18px 10px;
-      cursor: pointer;
-      text-align: center;
-      box-shadow: 0 2px 0 #c4b5fd;
-      transition: background 0.1s, transform 0.1s, box-shadow 0.1s;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    .numpad-key:active {
-      background: #f5f3ff;
-      transform: scale(0.96);
-      box-shadow: none;
-    }
-
-    .numpad-key.key-comma {
-      background: #f5f3ff;
-      color: #4f46e5;
-      font-weight: 700;
-      border-color: #c4b5fd;
-      box-shadow: 0 2px 0 #a78bfa;
-    }
-
-    .numpad-key.key-comma:active {
-      background: #ede9fe;
-      box-shadow: none;
-    }
-
-    .numpad-key.key-delete {
-      background: #fee2e2;
-      border-color: #fca5a5;
-      color: #dc2626;
-      font-size: 1.3rem;
-      box-shadow: 0 2px 0 #f87171;
-    }
-
-    .numpad-key.key-delete:active {
-      background: #fca5a5;
-      box-shadow: none;
-    }
-
-    .numpad-key.key-clear {
-      grid-column: span 3;
-      background: #fee2e2;
-      border-color: #fca5a5;
-      color: #dc2626;
-      font-size: 1rem;
-      font-weight: 700;
-      padding: 14px 10px;
-      box-shadow: 0 2px 0 #f87171;
-    }
-
-    .numpad-key.key-clear:active {
-      background: #fca5a5;
-      box-shadow: none;
-    }
-
-    /* ---- BOTÓN ACORDEÓN ---- */
-    .config-toggle {
-      margin-top: 24px;
-    }
-
-    .config-toggle-btn {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 18px;
-      background: #f5f3ff;
-      border: 2px solid #e0e7ff;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: background 0.2s, border-color 0.2s;
-    }
-
-    .config-toggle-btn:hover {
-      background: #ede9fe;
-      border-color: #4f46e5;
-    }
-
-    .config-toggle-btn.open {
-      background: #4f46e5;
-      border-color: #4f46e5;
-      border-bottom-left-radius: 0;
-      border-bottom-right-radius: 0;
-    }
-
-    .config-toggle-btn.open .btn-label {
-      color: white;
-    }
-
-    .config-toggle-btn.open .btn-chevron {
-      color: white;
-      transform: rotate(180deg);
-    }
-
-    .btn-label {
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: #4f46e5;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .btn-chevron {
-      font-size: 1rem;
-      color: #4f46e5;
-      transition: transform 0.3s ease;
-    }
-
-    /* ---- PANEL DE CONFIGURACIÓN ---- */
-    .config-panel {
-      display: none;
-      background: #fafafa;
-      border: 2px solid #4f46e5;
-      border-top: none;
-      border-bottom-left-radius: 10px;
-      border-bottom-right-radius: 10px;
-      padding: 20px;
-      outline: none;
-    }
-
-    .config-panel.open {
-      display: block;
-    }
-
-    .config-panel h2 {
-      font-size: 1rem;
-      color: #333;
-      margin-bottom: 14px;
-    }
-
-    .config-section {
-      margin-bottom: 20px;
-      padding-bottom: 20px;
-      border-bottom: 1px solid #e5e7eb;
-    }
-
-    .config-section:last-of-type {
-      border-bottom: none;
-      margin-bottom: 0;
-      padding-bottom: 0;
-    }
-
-    .config-section label {
-      font-size: 0.9rem;
-      margin-bottom: 8px;
-    }
-
-    .config-section input[type="number"] {
-      font-size: 1rem;
-      padding: 9px 12px;
-    }
-
-    .input-hint {
-      font-size: 0.8rem;
-      color: #888;
-      margin-top: 5px;
-    }
-
-    /* ---- TOGGLE SWITCH ---- */
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 0;
-    }
-
-    .toggle-row span {
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: #333;
-    }
-
-    .switch {
-      position: relative;
-      display: inline-block;
-      width: 46px;
-      height: 26px;
-      flex-shrink: 0;
-    }
-
-    .switch input {
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
-
-    .slider {
-      position: absolute;
-      cursor: pointer;
-      inset: 0;
-      background: #ccc;
-      border-radius: 26px;
-      transition: background 0.2s;
-    }
-
-    .slider::before {
-      content: '';
-      position: absolute;
-      width: 20px;
-      height: 20px;
-      left: 3px;
-      top: 3px;
-      background: white;
-      border-radius: 50%;
-      transition: transform 0.2s;
-    }
-
-    .switch input:checked + .slider {
-      background: #4f46e5;
-    }
-
-    .switch input:checked + .slider::before {
-      transform: translateX(20px);
-    }
-
-    .commission-fields {
-      transition: opacity 0.2s;
-      margin-top: 14px;
-    }
-
-    .commission-fields.disabled {
-      opacity: 0.4;
-      pointer-events: none;
-    }
-
-    /* ---- ALINEACIÓN ---- */
-    .align-selector {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .align-btn {
-      flex: 1;
-      padding: 10px;
-      border-radius: 8px;
-      border: 2px solid #e0e7ff;
-      background: white;
-      color: #6b7280;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      transition: all 0.2s;
-    }
-
-    .align-btn .align-icon {
-      font-size: 1.1rem;
-    }
-
-    .align-btn:hover {
-      border-color: #4f46e5;
-      color: #4f46e5;
-      background: #f5f3ff;
-    }
-
-    .align-btn.active {
-      border-color: #4f46e5;
-      background: #4f46e5;
-      color: white;
-    }
-
-    /* ---- PORCENTAJES ---- */
-    .percentage-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .percentage-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .percentage-item input[type="number"] {
-      width: 90px;
-      padding: 8px 10px;
-      font-size: 1rem;
-      border-radius: 8px;
-      border: 2px solid #ddd;
-      outline: none;
-      transition: border 0.2s;
-    }
-
-    .percentage-item input[type="number"]:focus {
-      border-color: #4f46e5;
-    }
-
-    .percentage-item span {
-      font-size: 1rem;
-      color: #555;
-      font-weight: 600;
-    }
-
-    .percentage-item button.remove-btn {
-      background: #fee2e2;
-      border: none;
-      color: #dc2626;
-      border-radius: 6px;
-      padding: 6px 10px;
-      cursor: pointer;
-      font-size: 0.85rem;
-      font-weight: 600;
-      transition: background 0.2s;
-    }
-
-    .percentage-item button.remove-btn:hover {
-      background: #fca5a5;
-    }
-
-    .config-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .config-actions button {
-      flex: 1;
-      padding: 9px;
-      border-radius: 8px;
-      border: none;
-      cursor: pointer;
-      font-size: 0.9rem;
-      font-weight: 600;
-      transition: background 0.2s;
-    }
-
-    .btn-add {
-      background: #d1fae5;
-      color: #065f46;
-    }
-
-    .btn-add:hover {
-      background: #a7f3d0;
-    }
-
-    .btn-reset {
-      background: #f3f4f6;
-      color: #374151;
-    }
-
-    .btn-reset:hover {
-      background: #e5e7eb;
-    }
-
-    .save-msg {
-      margin-top: 12px;
-      text-align: center;
-      font-size: 0.85rem;
-      color: #059669;
-      font-weight: 600;
-      opacity: 0;
-      transition: opacity 0.3s;
-    }
-
-    .save-msg.visible {
-      opacity: 1;
-    }
-
-    @media (max-width: 400px) {
-      .container {
-        padding: 22px 16px;
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Calculadora de trading</title>
+    <script>
+      const storageKey = 'calc_trading_v1';
+
+      function readSavedJSON(key) {
+        try {
+          return JSON.parse(localStorage.getItem(key));
+        } catch {
+          return null;
+        }
       }
 
+      const savedPreferences = readSavedJSON(storageKey);
+      const savedTheme = savedPreferences?.theme;
+      document.documentElement.dataset.theme = ['dark', 'system'].includes(savedTheme) ? savedTheme : 'light';
+    </script>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650&amp;display=swap"
+    />
+    <style>
+      body {
+        margin: 0;
+      }
+      #escenarios-trading {
+        container-type: inline-size;
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+      }
+      :root {
+        color-scheme: light;
+        --paper: light-dark(#fff, #121724);
+        --text: light-dark(#182236, #edf1f9);
+        --muted: light-dark(#596578, #aab6ca);
+        --rule: light-dark(#d7dde7, #374253);
+        --accent: light-dark(#294cce, #a6b6ff);
+        --tint: light-dark(#f6f8ff, #1c2539);
+        --focus: light-dark(#526ddc, #a4b8ff);
+        background: var(--paper);
+        color: var(--text);
+        font:
+          400 16px/1.45 Inter,
+          'Helvetica Neue',
+          Arial,
+          sans-serif;
+        text-align: left;
+        -webkit-font-smoothing: antialiased;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+      }
+      :root[data-theme='system'] {
+        color-scheme: light dark;
+      }
+      :root[data-alignment='center'] .m-work {
+        margin-block: auto;
+      }
+      :root[data-alignment='bottom'] .m-work {
+        margin-block-start: auto;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      :is(h1, h2, p, dl, dd) {
+        margin: 0;
+        font-family: inherit;
+        color: inherit;
+      }
+      :is(input, button, select) {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        margin: 0;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      :is(button, input, select):focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+      .m-width {
+        max-width: 840px;
+        width: calc(100% - 80px);
+        margin-inline: auto;
+      }
+      .m-nav-inner,
+      .m-name {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .m-nav {
+        border-bottom: 1px solid var(--rule);
+      }
+      .m-nav-inner {
+        min-height: 66px;
+        flex-wrap: wrap;
+        row-gap: 0;
+      }
+      .m-name {
+        justify-content: start;
+        gap: 11px;
+      }
+      .m-mark {
+        font-size: 30px;
+        font-weight: 650;
+        line-height: 1;
+        letter-spacing: -0.09em;
+        color: var(--accent);
+      }
       h1 {
-        font-size: 1.2rem;
+        font-size: 18px;
+        line-height: 1.15;
+        font-weight: 550;
+        letter-spacing: -0.045em;
       }
-
-      .numpad-key {
-        font-size: 1.3rem;
-        padding: 15px 10px;
+      .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-inline-start: auto;
       }
-    }
-  </style>
-</head>
-<body id="appBody">
-
-<div class="container">
-  <h1>🧮 Calculadora de Porcentajes</h1>
-
-  <!-- Campo valor base -->
-  <div class="input-group">
-    <label for="inputValue">Valor base</label>
-    <div class="input-wrapper">
-      <input
-        type="text"
-        id="inputValue"
-        inputmode="decimal"
-        placeholder="0"
-        oninput="sanitizeNumericInput(this)"
-      />
-      <button class="clear-btn" onclick="clearInput()" title="Limpiar valor">✕</button>
+      .nav-actions button {
+        min-height: 44px;
+        gap: 7px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .nav-actions button[aria-expanded='true'] {
+        color: var(--accent);
+      }
+      .preferences {
+        display: flex;
+        align-items: end;
+        flex-wrap: wrap;
+        gap: 12px 20px;
+        padding-block: 10px 16px;
+      }
+      .preference-field {
+        display: grid;
+        gap: 3px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .preferences select {
+        min-height: 44px;
+        padding-inline: 10px;
+        font-size: 16px;
+        color: var(--text);
+        background: var(--paper);
+        border: 1px solid var(--rule);
+        border-radius: 6px;
+      }
+      .preferences button {
+        min-height: 44px;
+        color: var(--accent);
+        font-size: 13px;
+      }
+      .m-work {
+        padding: 39px 0 42px;
+      }
+      .m-primary-label {
+        display: block;
+        width: fit-content;
+        font-size: 19px;
+        letter-spacing: -0.05em;
+        font-weight: 550;
+        margin: 0 0 10px;
+      }
+      .m-input {
+        display: flex;
+        align-items: center;
+        background: var(--paper);
+        border: 1.5px solid var(--focus);
+        border-radius: 8px;
+        min-height: 64px;
+      }
+      .m-input:focus-within {
+        outline: 2px solid var(--focus);
+        outline-offset: 0;
+      }
+      #pc-base {
+        min-width: 0;
+        width: 100%;
+        padding: 9px 0 11px 19px;
+        border: 0;
+        background: none;
+        line-height: 1.12;
+        letter-spacing: -0.065em;
+        font-size: clamp(34px, 4.5cqw, 51px);
+        font-weight: 450;
+        outline: 0;
+      }
+      #pc-base::placeholder {
+        color: var(--muted);
+        font-size: 0.72em;
+        letter-spacing: -0.035em;
+        opacity: 1;
+      }
+      .pc-clear {
+        font-weight: 400;
+        color: var(--muted);
+        font-size: 21px;
+        width: 52px;
+        height: 52px;
+        flex: none;
+      }
+      .m-fee {
+        display: flex;
+        align-items: center;
+        gap: 2px 14px;
+        flex-wrap: wrap;
+        margin-top: 0;
+      }
+      .m-switch {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-height: 44px;
+        font-size: 14px;
+        cursor: pointer;
+        position: relative;
+        color: var(--muted);
+      }
+      .m-switch input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+        margin: 0;
+      }
+      .m-switch > span {
+        position: relative;
+        width: 28px;
+        height: 17px;
+        border: 1px solid var(--muted);
+        border-radius: 20px;
+        background: var(--paper);
+      }
+      .m-switch > span:after {
+        position: absolute;
+        content: '';
+        width: 9px;
+        height: 9px;
+        left: 3px;
+        top: 3px;
+        background: var(--muted);
+        border-radius: 50%;
+      }
+      .m-switch input:checked + span {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      .m-switch input:checked + span:after {
+        left: 14px;
+        background: var(--paper);
+      }
+      .m-switch input:focus-visible + span {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+      .m-fee-amount {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      #pc-fee {
+        width: 81px;
+        font-size: 16px;
+        min-height: 44px;
+        line-height: 1.2;
+        color: var(--text);
+        padding: 7px 10px;
+        border: 1px solid var(--rule);
+        border-radius: 5px;
+        background: var(--paper);
+      }
+      #pc-keys {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 5px;
+        margin-top: 8px;
+        max-width: 380px;
+      }
+      #pc-keys button {
+        border: 1px solid var(--rule);
+        border-radius: 5px;
+        min-height: 44px;
+      }
+      .m-results {
+        margin-top: 20px;
+      }
+      h2 {
+        font-size: 23px;
+        line-height: 1.2;
+        letter-spacing: -0.055em;
+        font-weight: 600;
+      }
+      .pc-add {
+        color: var(--accent);
+        min-height: 44px;
+        font-size: 14px;
+        font-weight: 500;
+        margin-top: 5px;
+      }
+      button:hover {
+        text-decoration: underline;
+      }
+      .m-legend,
+      .m-row-head {
+        display: grid;
+        grid-template-columns: minmax(126px, 1fr) minmax(0, 0.9fr) minmax(0, 1.18fr);
+        align-items: center;
+        column-gap: 6px;
+      }
+      .m-legend {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--muted);
+        margin-top: 9px;
+        padding: 3px 4px 9px 0;
+        border-bottom: 1px solid var(--rule);
+      }
+      .m-legend span:last-child {
+        text-align: right;
+        padding-right: 21px;
+      }
+      .m-row {
+        border-bottom: 1px solid var(--rule);
+      }
+      .m-row-head {
+        min-height: 66px;
+        padding: 8px 4px 8px 0;
+      }
+      .m-rate-cell,
+      .m-rate-field {
+        display: flex;
+        align-items: center;
+      }
+      .m-rate-field {
+        width: 105px;
+        min-height: 44px;
+        border: 1px solid var(--rule);
+        border-radius: 6px;
+        color: var(--muted);
+        padding-right: 10px;
+        cursor: text;
+      }
+      .m-rate-field:focus-within {
+        outline: 2px solid var(--focus);
+        outline-offset: 0;
+      }
+      .m-rate-field input {
+        min-width: 0;
+        width: 100%;
+        height: 42px;
+        padding: 0 2px 0 10px;
+        background: none;
+        border: 0;
+        color: var(--text);
+        font-size: 19px;
+        letter-spacing: -0.035em;
+        outline: 0;
+      }
+      .m-rate-field input::placeholder {
+        font-size: 15px;
+      }
+      .m-remove {
+        width: 44px;
+        height: 44px;
+        color: var(--muted);
+        font-size: 18px;
+      }
+      .m-remove:disabled {
+        visibility: hidden;
+      }
+      .m-detail-toggle {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 7px;
+        gap: 14px;
+        align-items: center;
+        min-height: 44px;
+        justify-self: stretch;
+      }
+      .m-detail-toggle:hover {
+        text-decoration: none;
+      }
+      .m-detail-toggle:disabled {
+        cursor: default;
+      }
+      .m-detail-toggle:disabled .m-chevron {
+        visibility: hidden;
+      }
+      .pc-total {
+        font-size: clamp(24px, 2.9cqw, 34px);
+        font-weight: 500;
+        line-height: 1.15;
+        letter-spacing: -0.06em;
+        color: var(--accent);
+        text-align: right;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+      }
+      .m-chevron {
+        justify-self: center;
+        width: 7px;
+        height: 7px;
+        border-right: 1.3px solid var(--muted);
+        border-bottom: 1.3px solid var(--muted);
+        transform: rotate(45deg);
+      }
+      .m-detail-toggle[aria-expanded='true'] .m-chevron {
+        transform: rotate(225deg);
+      }
+      .m-detail {
+        background: var(--tint);
+        border-radius: 8px;
+        padding: 14px 18px;
+        margin: 0 0 12px;
+        font-size: 14px;
+      }
+      .ledger {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+        font-variant-numeric: tabular-nums;
+      }
+      .ledger :is(th, td) {
+        border: 0;
+        padding: 4px 2px;
+        text-align: right;
+        font-weight: 450;
+        overflow-wrap: anywhere;
+      }
+      .ledger :is(th, td):first-child {
+        width: 42%;
+        text-align: left;
+      }
+      .ledger thead th {
+        font-weight: 600;
+      }
+      .ledger tbody th {
+        color: var(--muted);
+      }
+      .ledger .cash > * {
+        border-top: 1px solid var(--rule);
+        padding-top: 7px;
+        font-weight: 600;
+        color: var(--text);
+      }
+      .profit {
+        display: grid;
+        gap: 4px;
+        margin: 13px 0 0;
+        border-top: 1px solid var(--rule);
+        padding-top: 10px;
+      }
+      .profit div {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        color: var(--muted);
+      }
+      .profit dd {
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+        text-align: right;
+      }
+      .profit .net,
+      .profit .net dd {
+        color: var(--accent);
+        font-weight: 600;
+      }
+      .m-rate-error {
+        padding-bottom: 8px;
+      }
+      .pc-sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      .pc-error {
+        margin: 7px 0 0;
+        font-size: 13px;
+        color: light-dark(#a23633, #ffa6a4);
+      }
+      .operation-options {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 26px;
+        margin-top: 9px;
+      }
+      .contract-option {
+        display: flex;
+        align-items: center;
+        gap: 6px 12px;
+        flex-wrap: wrap;
+      }
+      #contract-controls {
+        width: 140px;
+        min-height: 44px;
+      }
+      .currency {
+        font-size: 13px;
+        color: var(--muted);
+        margin-left: 4px;
+      }
+      .quantity {
+        display: flex;
+        align-items: center;
+        border: 1px solid var(--rule);
+        border-radius: 8px;
+      }
+      .quantity button {
+        width: 44px;
+        height: 44px;
+        color: var(--accent);
+        flex: none;
+        font-size: 20px;
+      }
+      .quantity button:disabled {
+        color: var(--muted);
+        opacity: 0.45;
+      }
+      #contracts {
+        min-width: 0;
+        width: 100%;
+        min-height: 44px;
+        background: transparent;
+        border: 0;
+        font-size: 19px;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+      }
+      .m-legend span:nth-child(2),
+      .sale-price {
+        text-align: right;
+      }
+      .sale-price {
+        font-variant-numeric: tabular-nums;
+        font-size: 18px;
+        letter-spacing: -0.035em;
+        overflow-wrap: anywhere;
+      }
+      @container (max-width: 600px) {
+        .m-width {
+          width: calc(100% - 32px);
+        }
+        .m-nav-inner {
+          min-height: 54px;
+        }
+        .m-name {
+          gap: 7px;
+        }
+        .m-mark {
+          font-size: 24px;
+        }
+        h1 {
+          font-size: 16px;
+        }
+        .pc-key-trigger {
+          min-width: 44px;
+        }
+        .m-work {
+          padding: 25px 0 27px;
+          padding-top: 18px;
+        }
+        .m-primary-label {
+          font-size: 14px;
+          margin-bottom: 8px;
+          letter-spacing: -0.035em;
+        }
+        .m-input {
+          min-height: 50px;
+        }
+        #pc-base {
+          font-size: 27px;
+          padding: 7px 0 7px 8px;
+        }
+        .m-fee {
+          gap: 8px;
+          margin-top: 4px;
+          display: grid;
+          grid-template-columns: auto minmax(0, 1fr);
+        }
+        .m-results {
+          margin-top: 18px;
+        }
+        h2 {
+          font-size: 20px;
+        }
+        .m-legend {
+          margin-top: 10px;
+          font-size: 11px;
+        }
+        .m-row-head {
+          min-height: 56px;
+          padding-block: 5px;
+        }
+        .m-rate-field {
+          width: 70px;
+          flex-shrink: 1;
+          min-width: 0;
+          padding-right: 5px;
+          font-size: 13px;
+        }
+        .m-rate-field input {
+          font-size: 16px;
+          padding-left: 5px;
+        }
+        .pc-total {
+          font-size: clamp(18px, 5.3cqw, 26px);
+        }
+        .operation-options {
+          display: grid;
+          gap: 0;
+          margin-top: 4px;
+        }
+        .contract-option {
+          justify-content: space-between;
+          column-gap: 6px;
+        }
+        #contract-controls {
+          width: 130px;
+        }
+        .currency {
+          font-size: 11px;
+        }
+        .pc-clear {
+          width: 44px;
+          height: 44px;
+          font-size: 18px;
+        }
+        #contracts {
+          font-size: 22px;
+        }
+        .m-fee-amount {
+          gap: 6px;
+          font-size: 11px;
+          line-height: 1.2;
+        }
+        #pc-fee {
+          width: 57px;
+          padding: 7px;
+          flex: none;
+        }
+        .m-legend,
+        .m-row-head {
+          grid-template-columns: minmax(100px, 1fr) minmax(0, 0.8fr) minmax(0, 1.12fr);
+          gap: 5px;
+          padding-right: 0;
+        }
+        .m-legend span:last-child {
+          padding-right: 15px;
+        }
+        .m-remove {
+          width: 44px;
+          flex: none;
+        }
+        .m-detail-toggle {
+          gap: 7px;
+        }
+        .sale-price {
+          font-size: 15px;
+        }
+        .m-detail {
+          padding: 10px;
+          margin-bottom: 8px;
+          font-size: 12px;
+        }
+        .profit {
+          margin-top: 9px;
+          padding-top: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="escenarios-trading">
+      <header class="m-nav">
+        <div class="m-width m-nav-inner">
+          <div class="m-name">
+            <span class="m-mark" aria-hidden="true">%</span>
+            <h1>Calculadora de trading</h1>
+          </div>
+          <div class="nav-actions">
+            <button
+              type="button"
+              class="pc-key-trigger"
+              aria-controls="pc-keys"
+              aria-expanded="false"
+              aria-label="Teclado para el valor inicial"
+            >
+              Teclado
+            </button>
+            <button type="button" id="settings-toggle" aria-controls="preferences" aria-expanded="false">
+              Ajustes
+            </button>
+          </div>
+        </div>
+        <section class="m-width preferences" id="preferences" aria-label="Ajustes" hidden>
+          <div class="preference-field">
+            <label for="theme">Tema</label>
+            <select id="theme">
+              <option value="light">Claro</option>
+              <option value="dark">Oscuro</option>
+              <option value="system">Sistema</option>
+            </select>
+          </div>
+          <div class="preference-field">
+            <label for="alignment">Posición del contenido</label>
+            <select id="alignment">
+              <option value="top">Arriba</option>
+              <option value="center">Centro</option>
+              <option value="bottom">Abajo</option>
+            </select>
+          </div>
+          <button type="button" id="reset-preferences">Restablecer preferencias</button>
+        </section>
+      </header>
+      <main class="m-width m-work">
+        <section aria-label="Datos de la operación">
+          <label for="pc-base" class="m-primary-label">Entrada por contrato</label>
+          <div class="m-input">
+            <input
+              id="pc-base"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="Entrada por contrato en dólares"
+              placeholder="Ej. 400,00"
+              autofocus
+              aria-describedby="entry-error"
+            />
+            <span class="currency">USD</span>
+            <button class="pc-clear" type="button" aria-label="Borrar valor de entrada">×</button>
+          </div>
+          <p id="entry-error" class="pc-error pc-base-error" hidden>
+            Escribe el valor de un contrato en USD, con hasta dos decimales.
+          </p>
+          <div id="pc-keys" hidden aria-label="Teclado numérico"></div>
+          <div class="operation-options">
+            <div class="contract-option">
+              <label class="m-switch"
+                ><input id="use-contracts" type="checkbox" aria-controls="contract-controls" /><span
+                  aria-hidden="true"
+                ></span
+                >Usar varios contratos</label
+              >
+              <div id="contract-controls" class="quantity" hidden>
+                <button type="button" data-step="-1" aria-label="Restar un contrato">−</button>
+                <input
+                  id="contracts"
+                  type="text"
+                  inputmode="numeric"
+                  aria-label="Cantidad de contratos"
+                  aria-describedby="contract-error"
+                  value="1"
+                  autocomplete="off"
+                  disabled
+                />
+                <button type="button" data-step="1" aria-label="Sumar un contrato">+</button>
+              </div>
+            </div>
+            <div class="m-fee">
+              <label class="m-switch"
+                ><input id="pc-apply" type="checkbox" checked /><span aria-hidden="true"></span
+                >Comisión</label
+              >
+              <label class="m-fee-amount"
+                ><input
+                  id="pc-fee"
+                  type="text"
+                  value="0,65"
+                  aria-label="Comisión en dólares por contrato y por lado"
+                  aria-describedby="fee-error"
+                  inputmode="decimal"
+                  autocomplete="off"
+                /><span>USD por contrato, al comprar y al vender</span></label
+              >
+            </div>
+          </div>
+          <p id="contract-error" class="pc-error quantity-error" hidden>
+            Ingresa una cantidad entera de contratos mayor que cero.
+          </p>
+          <p id="fee-error" class="pc-error pc-fee-error" hidden>
+            Escribe la comisión por contrato, con hasta dos decimales.
+          </p>
+        </section>
+        <section class="m-results" aria-labelledby="m-result-title">
+          <h2 id="m-result-title">Escenarios de salida</h2>
+          <div class="m-legend">
+            <span>Variación</span><span>Salida por contrato</span><span>Resultado neto</span>
+          </div>
+          <div class="pc-cards"></div>
+          <button type="button" class="pc-add">+ Agregar porcentaje</button>
+          <p class="pc-sr" role="status"></p>
+        </section>
+      </main>
+      <template class="pc-card-template">
+        <div class="m-row">
+          <div class="m-row-head">
+            <div class="m-rate-cell">
+              <label class="m-rate-field"
+                ><input
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="Ej. 15"
+                /><span aria-hidden="true">%</span></label
+              >
+              <button class="m-remove" type="button"><span aria-hidden="true">×</span></button>
+            </div>
+            <span class="sale-price"></span>
+            <button type="button" class="m-detail-toggle" aria-expanded="false">
+              <output class="pc-total" aria-live="off">—</output
+              ><span class="m-chevron" aria-hidden="true"></span>
+            </button>
+          </div>
+          <p class="pc-error m-rate-error" hidden>Ingresa una variación igual o mayor que −100 %.</p>
+          <section class="m-detail" aria-label="Desglose de la operación" hidden>
+            <table class="ledger">
+              <thead>
+                <tr>
+                  <td></td>
+                  <th scope="col">Compra</th>
+                  <th scope="col">Venta</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Por contrato</th>
+                  <td data-money="entry"></td>
+                  <td data-money="exit"></td>
+                </tr>
+                <tr>
+                  <th scope="row" class="position-label"></th>
+                  <td data-money="purchase"></td>
+                  <td data-money="sale"></td>
+                </tr>
+                <tr class="fees-row">
+                  <th scope="row">Comisión</th>
+                  <td data-money="buyFee"></td>
+                  <td data-money="sellFee"></td>
+                </tr>
+                <tr class="cash">
+                  <th scope="row" class="cash-label">Con comisión</th>
+                  <td data-money="paid"></td>
+                  <td data-money="received"></td>
+                </tr>
+              </tbody>
+            </table>
+            <dl class="profit">
+              <div>
+                <dt>Resultado bruto</dt>
+                <dd data-money="gross"></dd>
+              </div>
+              <div>
+                <dt>Comisiones totales</dt>
+                <dd data-money="fees"></dd>
+              </div>
+              <div class="net">
+                <dt>Resultado neto</dt>
+                <dd data-money="net"></dd>
+              </div>
+            </dl>
+          </section>
+        </div>
+      </template>
     </div>
-  </div>
+    <script>
+      (() => {
+        const root = document.getElementById('escenarios-trading');
+        const find = (selector) => root.querySelector(selector);
+        const theme = find('#theme');
+        const alignment = find('#alignment');
+        const preferencesPanel = find('#preferences');
+        const base = find('#pc-base');
+        const fee = find('#pc-fee');
+        const quantity = find('#contracts');
+        const useContracts = find('#use-contracts');
+        const apply = find('#pc-apply');
+        const rows = find('.pc-cards');
+        const keypad = find('#pc-keys');
+        const amount = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+          .format;
+        const parse = (raw) =>
+          /^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(raw) ? Number(raw.replace(',', '.')) : NaN;
+        const values = () => Array.from(rows.querySelectorAll('input'), (input) => input.value);
+        let timer;
+        let sequence = 0;
 
-  <!-- Resultados -->
-  <div class="results" id="results"></div>
+        function addRow(value) {
+          const row = find('.pc-card-template').content.firstElementChild.cloneNode(true);
+          const input = row.querySelector('input');
+          input.value = value;
+          input.id = 'pc-rate-' + ++sequence;
+          const detail = row.querySelector('.m-detail');
+          detail.id = input.id + '-desglose';
+          row.querySelector('.m-detail-toggle').setAttribute('aria-controls', detail.id);
+          const error = row.querySelector('.m-rate-error');
+          error.id = input.id + '-error';
+          input.setAttribute('aria-errormessage', error.id);
+          row
+            .querySelector('output')
+            .setAttribute(
+              'for',
+              [input.id, base.id, quantity.id, useContracts.id, fee.id, apply.id].join(' '),
+            );
+          rows.append(row);
+          return input;
+        }
+        function toCents(text) {
+          if (!/^(?:\d+(?:[.,]\d{0,2})?|[.,]\d{1,2})$/.test(text)) return NaN;
+          const [whole, fraction = ''] = text.replace(',', '.').split('.');
+          const cents = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
+          return Number.isSafeInteger(cents) ? cents : NaN;
+        }
+        function display(cents, signed = false) {
+          if (!Number.isSafeInteger(cents)) return '—';
+          const sign = cents < 0 ? '−' : signed && cents > 0 ? '+' : '';
+          return sign + amount(Math.abs(cents) / 100);
+        }
+        function contractCount() {
+          if (!useContracts.checked) return 1;
+          const count = Number(quantity.value);
+          return /^\d+$/.test(quantity.value) && Number.isSafeInteger(count) && count > 0 ? count : NaN;
+        }
+        function render(speak = false) {
+          const entry = toCents(base.value);
+          const unitFee = apply.checked ? toCents(fee.value) : 0;
+          const count = contractCount();
+          const purchase = entry * count;
+          const sideFee = unitFee * count;
+          const paid = purchase + sideFee;
+          const validCount = Number.isFinite(count);
+          const validEntry = Number.isFinite(entry) && entry > 0;
+          const validFee = Number.isFinite(unitFee);
+          find('#contract-controls').hidden = !useContracts.checked;
+          quantity.disabled = !useContracts.checked;
+          fee.disabled = !apply.checked;
+          find('.m-fee-amount').hidden = !apply.checked;
+          fee.setAttribute('aria-invalid', String(!validFee));
+          base.setAttribute('aria-invalid', String(!!base.value && !validEntry));
+          quantity.setAttribute('aria-invalid', String(!validCount));
+          find('.pc-base-error').hidden = !base.value || validEntry;
+          find('.quantity-error').hidden = validCount;
+          find('.pc-fee-error').hidden = validFee;
+          find('.pc-clear').hidden = !base.value;
+          find('[data-step="-1"]').disabled = !validCount || count <= 1;
+          const notes = [];
 
-  <!-- Teclado numérico -->
-  <div class="numpad-wrapper" id="numpadWrapper">
-    <div class="numpad-grid">
-      <button class="numpad-key" onclick="numpadPress('7')">7</button>
-      <button class="numpad-key" onclick="numpadPress('8')">8</button>
-      <button class="numpad-key" onclick="numpadPress('9')">9</button>
-      <button class="numpad-key" onclick="numpadPress('4')">4</button>
-      <button class="numpad-key" onclick="numpadPress('5')">5</button>
-      <button class="numpad-key" onclick="numpadPress('6')">6</button>
-      <button class="numpad-key" onclick="numpadPress('1')">1</button>
-      <button class="numpad-key" onclick="numpadPress('2')">2</button>
-      <button class="numpad-key" onclick="numpadPress('3')">3</button>
-      <button class="numpad-key key-delete" onclick="numpadDelete()">⌫</button>
-      <button class="numpad-key key-zero"   onclick="numpadPress('0')">0</button>
-      <button class="numpad-key key-comma"  onclick="numpadPress('.')">.</button>
-      <button class="numpad-key key-clear"  onclick="clearInput()">✕ Limpiar todo</button>
-    </div>
-  </div>
+          [...rows.children].forEach((row, index) => {
+            const input = row.querySelector('input');
+            const pct = parse(input.value);
+            const validRate = Number.isFinite(pct) && pct >= -100;
+            input.setAttribute('aria-label', 'Porcentaje ' + (index + 1));
+            input.setAttribute('aria-invalid', String(!validRate && !!input.value));
+            row.querySelector('.m-rate-error').hidden = validRate || !input.value;
+            const remove = row.querySelector('.m-remove');
+            remove.setAttribute('aria-label', 'Quitar porcentaje ' + (index + 1));
+            remove.disabled = rows.children.length === 1;
+            const exit = validRate && validEntry ? Math.round((entry * (100 + pct)) / 100) : NaN;
+            const sale = exit * count;
+            const received = sale - sideFee;
+            const gross = sale - purchase;
+            const net = received - paid;
+            const fees = -2 * sideFee;
+            const numbers = {
+              entry,
+              exit,
+              purchase,
+              sale,
+              buyFee: sideFee,
+              sellFee: -sideFee,
+              paid,
+              received,
+              gross,
+              fees,
+              net,
+            };
+            const ready =
+              validEntry &&
+              validCount &&
+              validFee &&
+              validRate &&
+              Object.values(numbers).every(Number.isSafeInteger);
+            row.querySelector('.sale-price').textContent = display(exit);
+            const total = row.querySelector('.pc-total');
+            total.textContent = ready ? display(net, true) : '—';
+            const toggle = row.querySelector('.m-detail-toggle');
+            toggle.disabled = !ready;
+            toggle.setAttribute(
+              'aria-label',
+              'Desglose de ' + input.value + ' %, resultado neto ' + total.textContent,
+            );
+            const detail = row.querySelector('.m-detail');
+            const expanded = ready && row.dataset.open === 'true';
+            toggle.setAttribute('aria-expanded', String(expanded));
+            detail.hidden = !expanded;
+            if (!ready) return;
+            const positionLabel = row.querySelector('.position-label');
+            positionLabel.closest('tr').hidden = count === 1;
+            positionLabel.textContent = 'Por ' + count + ' contratos';
+            row.querySelector('.cash-label').textContent = apply.checked ? 'Total con comisión' : 'Total';
+            row.querySelector('.fees-row').hidden = !apply.checked;
+            for (const cell of detail.querySelectorAll('[data-money]')) {
+              const key = cell.dataset.money;
+              cell.textContent = display(numbers[key], ['buyFee', 'gross', 'net'].includes(key));
+            }
+            notes.push(input.value + ' %, resultado neto ' + total.textContent + ' dólares');
+          });
+          if (speak) {
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+              find('.pc-sr').textContent = notes.join('. ');
+            }, 400);
+          }
+        }
+        function save() {
+          const preferences = {
+            theme: theme.value,
+            alignment: alignment.value,
+            rates: values(),
+            fee: fee.value,
+            includeFee: apply.checked,
+            multipleContracts: useContracts.checked,
+            quantity: quantity.value,
+            keypad: !keypad.hidden,
+            expanded: Array.from(rows.children, (row) => row.dataset.open === 'true'),
+          };
+          try {
+            localStorage.setItem(storageKey, JSON.stringify(preferences));
+          } catch {
+            // Calculations still work when the browser disables storage.
+          }
+        }
 
-  <!-- Acordeón configuración -->
-  <div class="config-toggle">
-    <button class="config-toggle-btn" id="configToggleBtn" onclick="toggleConfig()">
-      <span class="btn-label">⚙️ Configuración</span>
-      <span class="btn-chevron">▼</span>
-    </button>
+        function loadPreferences() {
+          try {
+            const legacy = { alignment: localStorage.getItem('calc_alignment') };
+            if (
+              savedPreferences &&
+              typeof savedPreferences === 'object' &&
+              !Array.isArray(savedPreferences)
+            ) {
+              // Earlier trading settings stored alignment only in the original key.
+              return { ...legacy, ...savedPreferences };
+            }
+            const previousRates = readSavedJSON('calc_percentages');
+            if (Array.isArray(previousRates)) {
+              legacy.rates = previousRates
+                .filter(Number.isFinite)
+                .map((value) => String(value).replace('.', ','));
+            }
+            const previousFee = localStorage.getItem('calc_commission');
+            if (previousFee !== null) {
+              // The old fee was a single amount. The trading form charges separately on each side.
+              const cents = toCents(previousFee);
+              if (Number.isFinite(cents)) legacy.fee = display(Math.round(cents / 2)).replace(/\./g, '');
+            }
+            legacy.includeFee = localStorage.getItem('calc_show_commission') !== 'false';
+            legacy.keypad = localStorage.getItem('calc_use_numpad') === 'true';
+            return legacy;
+          } catch {
+            return {};
+          }
+        }
 
-    <div class="config-panel" id="configPanel">
+        function changed() {
+          render(true);
+          save();
+        }
 
-      <!-- Sección: alineación -->
-      <div class="config-section">
-        <h2>↕️ Posición del contenido</h2>
-        <div class="align-selector">
-          <button class="align-btn" id="alignTop" onclick="setAlignment('top')">
-            <span class="align-icon">⬆️</span>
-            <span>Arriba</span>
-          </button>
-          <button class="align-btn" id="alignCenter" onclick="setAlignment('center')">
-            <span class="align-icon">⬛</span>
-            <span>Centro</span>
-          </button>
-          <button class="align-btn" id="alignBottom" onclick="setAlignment('bottom')">
-            <span class="align-icon">⬇️</span>
-            <span>Abajo</span>
-          </button>
-        </div>
-      </div>
+        function showPad(open) {
+          keypad.hidden = !open;
+          base.inputMode = open ? 'none' : 'decimal';
+          find('.pc-key-trigger').setAttribute('aria-expanded', String(open));
+        }
 
-      <!-- Sección: teclado en pantalla -->
-      <div class="config-section">
-        <h2>⌨️ Modo de entrada</h2>
-        <div class="toggle-row">
-          <span>Usar teclado en pantalla</span>
-          <label class="switch">
-            <input type="checkbox" id="toggleNumpadConfig" onchange="onToggleNumpadConfig()" />
-            <span class="slider"></span>
-          </label>
-        </div>
-      </div>
+        function applyAppearance() {
+          document.documentElement.dataset.theme = theme.value;
+          document.documentElement.dataset.alignment = alignment.value;
+        }
 
-      <!-- Sección: comisión fija -->
-      <div class="config-section">
-        <h2>💰 Comisión fija</h2>
-        <div class="toggle-row">
-          <span>Mostrar comisión en resultados</span>
-          <label class="switch">
-            <input type="checkbox" id="toggleCommission" onchange="onToggleCommission()" />
-            <span class="slider"></span>
-          </label>
-        </div>
-        <div class="commission-fields" id="commissionFields">
-          <label for="configCommission">Valor de comisión</label>
-          <input
-            type="number"
-            id="configCommission"
-            inputmode="decimal"
-            min="0"
-            oninput="autoSave()"
-          />
-          <p class="input-hint">Se suma al total de cada resultado</p>
-        </div>
-      </div>
+        function applyPreferences(settings) {
+          const rates =
+            Array.isArray(settings.rates) &&
+            settings.rates.length &&
+            settings.rates.every((value) => typeof value === 'string')
+              ? settings.rates
+              : ['12,5', '35', '1,24'];
+          theme.value = ['dark', 'system'].includes(settings.theme) ? settings.theme : 'light';
+          alignment.value = ['center', 'bottom'].includes(settings.alignment) ? settings.alignment : 'top';
+          applyAppearance();
+          useContracts.checked = settings.multipleContracts === true;
+          apply.checked = settings.includeFee !== false;
+          fee.value = typeof settings.fee === 'string' ? settings.fee : fee.defaultValue;
+          quantity.value = typeof settings.quantity === 'string' ? settings.quantity : quantity.defaultValue;
+          rows.replaceChildren();
+          rates.forEach((value, index) => {
+            const input = addRow(value);
+            const expanded = Array.isArray(settings.expanded)
+              ? settings.expanded[index] === true
+              : index === 0;
+            input.closest('.m-row').dataset.open = String(expanded);
+          });
+          showPad(settings.keypad === true);
+          render();
+        }
 
-      <!-- Sección: porcentajes -->
-      <div class="config-section">
-        <h2>📊 Porcentajes a calcular</h2>
-        <div class="percentage-list" id="percentageList"></div>
-        <div class="config-actions">
-          <button class="btn-add" onclick="addPercentage()">+ Agregar</button>
-          <button class="btn-reset" onclick="resetConfig()">↺ Restablecer</button>
-        </div>
-      </div>
+        function focusEntry() {
+          if (document.visibilityState === 'visible' && document.activeElement !== base) {
+            base.focus();
+          }
+        }
 
-      <p class="save-msg" id="saveMsg">✅ Configuración guardada automáticamente</p>
-    </div>
-  </div>
-</div>
-
-<script>
-  const DEFAULT_PERCENTAGES     = [10, 35];
-  const DEFAULT_COMMISSION      = 0.02;
-  const DEFAULT_SHOW_COMMISSION = true;
-  const DEFAULT_USE_NUMPAD      = false;
-  const DEFAULT_ALIGNMENT       = 'center';
-  const STORAGE_KEY             = 'calc_percentages';
-  const STORAGE_COMMISSION_KEY  = 'calc_commission';
-  const STORAGE_SHOW_KEY        = 'calc_show_commission';
-  const STORAGE_NUMPAD_KEY      = 'calc_use_numpad';
-  const STORAGE_ALIGN_KEY       = 'calc_alignment';
-
-  // ── Alineación ────────────────────────────────────────────
-  function loadAlignment() {
-    return localStorage.getItem(STORAGE_ALIGN_KEY) || DEFAULT_ALIGNMENT;
-  }
-
-  function applyAlignment(value) {
-    const body = document.getElementById('appBody');
-    body.classList.remove('align-top', 'align-bottom');
-    if (value === 'top')    body.classList.add('align-top');
-    if (value === 'bottom') body.classList.add('align-bottom');
-
-    // Actualizar botones activos
-    ['top', 'center', 'bottom'].forEach(v => {
-      const btn = document.getElementById('align' + v.charAt(0).toUpperCase() + v.slice(1));
-      if (btn) btn.classList.toggle('active', v === value);
-    });
-  }
-
-  function setAlignment(value) {
-    localStorage.setItem(STORAGE_ALIGN_KEY, value);
-    applyAlignment(value);
-    showSaveMsg();
-  }
-
-  // ── Teclado en pantalla ───────────────────────────────────
-  function loadUseNumpad() {
-    const stored = localStorage.getItem(STORAGE_NUMPAD_KEY);
-    return stored !== null ? stored === 'true' : DEFAULT_USE_NUMPAD;
-  }
-
-  function applyNumpadState(active) {
-    const input   = document.getElementById('inputValue');
-    const wrapper = document.getElementById('numpadWrapper');
-    document.getElementById('toggleNumpadConfig').checked = active;
-    if (active) {
-      input.setAttribute('readonly', true);
-      input.setAttribute('inputmode', 'none');
-      wrapper.classList.add('visible');
-    } else {
-      input.removeAttribute('readonly');
-      input.setAttribute('inputmode', 'decimal');
-      wrapper.classList.remove('visible');
-    }
-  }
-
-  function onToggleNumpadConfig() {
-    const active = document.getElementById('toggleNumpadConfig').checked;
-    localStorage.setItem(STORAGE_NUMPAD_KEY, active);
-    applyNumpadState(active);
-    autoSave();
-  }
-
-  // ── Sanitizar entrada libre (sin numpad) ─────────────────
-  function sanitizeNumericInput(input) {
-    // iOS en locale español inserta coma como separador decimal → normalizamos a punto
-    let val = input.value.replace(/,/g, '.').replace(/[^0-9.]/g, '');
-    const dotIndex = val.indexOf('.');
-    if (dotIndex !== -1) {
-      val = val.slice(0, dotIndex + 1) + val.slice(dotIndex + 1).replace(/\./g, '');
-    }
-    if (input.value !== val) input.value = val;
-    calculate();
-  }
-
-  // ── Teclado: pulsación ────────────────────────────────────
-  function numpadPress(key) {
-    const input   = document.getElementById('inputValue');
-    let current   = input.value;
-    if (key === '.') {
-      if (current.includes('.')) return;
-      input.value = current === '' ? '0.' : current + '.';
-    } else {
-      input.value = (current === '0') ? key : current + key;
-    }
-    calculate();
-  }
-
-  // ── Teclado: borrar último dígito ─────────────────────────
-  function numpadDelete() {
-    const input = document.getElementById('inputValue');
-    input.value = input.value.slice(0, -1);
-    calculate();
-  }
-
-  // ── Limpiar campo valor base ──────────────────────────────
-  function clearInput() {
-    const input = document.getElementById('inputValue');
-    input.value = '';
-    if (!loadUseNumpad()) input.focus();
-    calculate();
-  }
-
-  // ── Porcentajes ───────────────────────────────────────────
-  function loadPercentages() {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      } catch (e) {}
-    }
-    return [...DEFAULT_PERCENTAGES];
-  }
-
-  // ── Comisión ──────────────────────────────────────────────
-  function loadCommission() {
-    const stored = localStorage.getItem(STORAGE_COMMISSION_KEY);
-    if (stored !== null && !isNaN(parseFloat(stored))) return parseFloat(stored);
-    return DEFAULT_COMMISSION;
-  }
-
-  function loadShowCommission() {
-    const stored = localStorage.getItem(STORAGE_SHOW_KEY);
-    return stored !== null ? stored === 'true' : DEFAULT_SHOW_COMMISSION;
-  }
-
-  // ── Guardar automáticamente ───────────────────────────────
-  function autoSave() {
-    const list = document.getElementById('percentageList');
-    const inputs = list.querySelectorAll('input[type="number"]');
-    const values = [];
-    inputs.forEach(input => {
-      const v = parseFloat(input.value);
-      if (!isNaN(v) && v >= 0) values.push(v);
-    });
-    if (values.length > 0) localStorage.setItem(STORAGE_KEY, JSON.stringify(values));
-
-    const comRaw = parseFloat(document.getElementById('configCommission').value);
-    localStorage.setItem(STORAGE_COMMISSION_KEY, isNaN(comRaw) ? DEFAULT_COMMISSION : comRaw);
-    localStorage.setItem(STORAGE_SHOW_KEY, document.getElementById('toggleCommission').checked);
-
-    showSaveMsg();
-    calculate();
-  }
-
-  // ── Mensaje guardado ──────────────────────────────────────
-  let saveTimeout = null;
-  function showSaveMsg() {
-    const msg = document.getElementById('saveMsg');
-    msg.classList.add('visible');
-    if (saveTimeout) clearTimeout(saveTimeout);
-    saveTimeout = setTimeout(() => msg.classList.remove('visible'), 2000);
-  }
-
-  // ── Toggle comisión ───────────────────────────────────────
-  function onToggleCommission() {
-    const checked = document.getElementById('toggleCommission').checked;
-    document.getElementById('commissionFields').classList.toggle('disabled', !checked);
-    autoSave();
-  }
-
-  // ── Calcular ──────────────────────────────────────────────
-  function calculate() {
-    const rawVal = document.getElementById('inputValue').value;
-    const val = (rawVal === '' || isNaN(parseFloat(rawVal))) ? 0 : parseFloat(rawVal);
-    const showCommission = loadShowCommission();
-    const commission = showCommission ? loadCommission() : 0;
-    const resultsDiv = document.getElementById('results');
-    resultsDiv.innerHTML = '';
-    loadPercentages().forEach(p => {
-      const result = val + val * (p / 100) + commission;
-      const card = document.createElement('div');
-      card.className = 'result-card';
-      card.innerHTML = `
-        <span class="label">Valor + ${p}%${showCommission ? ' + comisión' : ''}</span>
-        <span class="value">${formatNumber(result)}</span>
-      `;
-      resultsDiv.appendChild(card);
-    });
-  }
-
-  function formatNumber(num) {
-    return num.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  }
-
-  // ── Acordeón ──────────────────────────────────────────────
-  function toggleConfig() {
-    const panel  = document.getElementById('configPanel');
-    const btn    = document.getElementById('configToggleBtn');
-    const isOpen = panel.classList.contains('open');
-    if (!isOpen) {
-      renderConfigList();
-      if (document.activeElement) document.activeElement.blur();
-    }
-    panel.classList.toggle('open');
-    btn.classList.toggle('open');
-    if (!isOpen) {
-      setTimeout(() => {
-        panel.setAttribute('tabindex', '-1');
-        panel.focus();
-      }, 50);
-    }
-  }
-
-  // ── Renderizar config ─────────────────────────────────────
-  function renderConfigList() {
-    const list = document.getElementById('percentageList');
-    const percentages = loadPercentages();
-    list.innerHTML = '';
-    percentages.forEach((p, i) => list.appendChild(makePercentageItem(p, i)));
-    updateRemoveButtons();
-
-    document.getElementById('configCommission').value = loadCommission();
-    const show = loadShowCommission();
-    document.getElementById('toggleCommission').checked = show;
-    document.getElementById('commissionFields').classList.toggle('disabled', !show);
-    document.getElementById('toggleNumpadConfig').checked = loadUseNumpad();
-
-    // Marcar botón de alineación activo
-    applyAlignment(loadAlignment());
-  }
-
-  // ── Ítem porcentaje ───────────────────────────────────────
-  function makePercentageItem(value, index) {
-    const item = document.createElement('div');
-    item.className = 'percentage-item';
-    item.innerHTML = `
-      <input type="number" inputmode="decimal" id="pct_${index}" value="${value}" min="0" max="10000" oninput="autoSave()" />
-      <span>%</span>
-      <button class="remove-btn" onclick="removePercentage(${index})">✕ Quitar</button>
-    `;
-    return item;
-  }
-
-  function updateRemoveButtons() {
-    const list = document.getElementById('percentageList');
-    const items = list.querySelectorAll('.percentage-item');
-    const showRemove = items.length >= 2;
-    items.forEach(item => {
-      item.querySelector('.remove-btn').style.display = showRemove ? 'inline-flex' : 'none';
-    });
-  }
-
-  function addPercentage() {
-    const list = document.getElementById('percentageList');
-    list.appendChild(makePercentageItem(0, list.children.length));
-    refreshIds();
-    updateRemoveButtons();
-    autoSave();
-  }
-
-  function removePercentage(index) {
-    const list = document.getElementById('percentageList');
-    if (list.children.length <= 1) return;
-    list.children[index].remove();
-    refreshIds();
-    updateRemoveButtons();
-    autoSave();
-  }
-
-  function refreshIds() {
-    const list = document.getElementById('percentageList');
-    Array.from(list.children).forEach((item, i) => {
-      item.querySelector('input').id = `pct_${i}`;
-      item.querySelector('button').setAttribute('onclick', `removePercentage(${i})`);
-    });
-  }
-
-  // ── Restablecer ───────────────────────────────────────────
-  function resetConfig() {
-    localStorage.removeItem(STORAGE_KEY);
-    localStorage.removeItem(STORAGE_COMMISSION_KEY);
-    localStorage.removeItem(STORAGE_SHOW_KEY);
-    localStorage.removeItem(STORAGE_NUMPAD_KEY);
-    localStorage.removeItem(STORAGE_ALIGN_KEY);
-    applyNumpadState(DEFAULT_USE_NUMPAD);
-    applyAlignment(DEFAULT_ALIGNMENT);
-    renderConfigList();
-    calculate();
-    showSaveMsg();
-  }
-
-  // ── Inicializar ───────────────────────────────────────────
-  document.addEventListener('DOMContentLoaded', () => {
-    applyAlignment(loadAlignment());
-    applyNumpadState(loadUseNumpad());
-    calculate();
-  });
-</script>
-
-</body>
+        find('.m-work').addEventListener('input', changed);
+        const settingsToggle = find('#settings-toggle');
+        settingsToggle.addEventListener('click', () => {
+          preferencesPanel.hidden = !preferencesPanel.hidden;
+          settingsToggle.setAttribute('aria-expanded', String(!preferencesPanel.hidden));
+        });
+        preferencesPanel.addEventListener('change', () => {
+          applyAppearance();
+          save();
+        });
+        find('#reset-preferences').addEventListener('click', () => {
+          try {
+            for (const key of [
+              storageKey,
+              'calc_percentages',
+              'calc_commission',
+              'calc_show_commission',
+              'calc_use_numpad',
+              'calc_alignment',
+            ]) {
+              localStorage.removeItem(key);
+            }
+          } catch {
+            // Reset the current page even when browser storage is unavailable.
+          }
+          applyPreferences({});
+        });
+        find('.pc-clear').addEventListener('click', () => {
+          base.value = '';
+          changed();
+          base.focus();
+        });
+        find('.quantity').addEventListener('click', (event) => {
+          const step = event.target.closest('[data-step]');
+          if (!step || step.disabled) return;
+          const count = contractCount();
+          quantity.value = String(
+            Number.isFinite(count) ? Math.max(1, count + Number(step.dataset.step)) : 1,
+          );
+          changed();
+        });
+        find('.pc-key-trigger').addEventListener('click', () => {
+          showPad(keypad.hidden);
+          save();
+        });
+        find('.pc-add').addEventListener('click', () => {
+          const input = addRow('');
+          changed();
+          input.focus();
+        });
+        rows.addEventListener('click', (event) => {
+          const button = event.target.closest('button');
+          if (!button || button.disabled) return;
+          const row = button.closest('.m-row');
+          if (button.matches('.m-detail-toggle')) {
+            row.dataset.open = String(row.dataset.open !== 'true');
+            render();
+            save();
+            return;
+          }
+          if (!button.matches('.m-remove') || rows.childElementCount < 2) return;
+          const adjacent = row.nextElementSibling || row.previousElementSibling;
+          row.remove();
+          changed();
+          adjacent.querySelector('input').focus();
+        });
+        for (const label of ['7', '8', '9', '4', '5', '6', '1', '2', '3', ',', '0', '⌫']) {
+          const key = document.createElement('button');
+          key.type = 'button';
+          key.textContent = label;
+          if (label === '⌫') key.setAttribute('aria-label', 'Borrar último dígito');
+          keypad.append(key);
+        }
+        keypad.addEventListener('click', (event) => {
+          const key = event.target.closest('button');
+          if (!key) return;
+          const digit = key.textContent;
+          let beginning = base.selectionStart ?? base.value.length;
+          const end = base.selectionEnd ?? beginning;
+          if (digit === '⌫' && beginning === end) beginning = Math.max(0, beginning - 1);
+          const rest = base.value.slice(0, beginning) + base.value.slice(end);
+          if (digit === ',' && /[.,]/.test(rest)) return;
+          const insert = digit === '⌫' ? '' : digit === ',' && beginning === 0 ? '0,' : digit;
+          base.setRangeText(insert, beginning, end, 'end');
+          changed();
+        });
+        applyPreferences(loadPreferences());
+        window.addEventListener('focus', focusEntry);
+        document.addEventListener('visibilitychange', focusEntry);
+        window.addEventListener('pageshow', (event) => {
+          if (event.persisted) focusEntry();
+        });
+        focusEntry();
+      })();
+    </script>
+  </body>
 </html>
