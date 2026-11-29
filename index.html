@@ -249,7 +249,7 @@
         cursor: pointer;
         margin: 0;
       }
-      .m-switch > span {
+      .m-switch-track {
         position: relative;
         width: 28px;
         height: 17px;
@@ -257,7 +257,7 @@
         border-radius: 20px;
         background: var(--paper);
       }
-      .m-switch > span:after {
+      .m-switch-track:after {
         position: absolute;
         content: '';
         width: 9px;
@@ -602,12 +602,6 @@
           font-size: 27px;
           padding: 7px 0 7px 8px;
         }
-        .m-fee {
-          gap: 8px;
-          margin-top: 4px;
-          display: grid;
-          grid-template-columns: auto minmax(0, 1fr);
-        }
         .m-results {
           margin-top: 18px;
         }
@@ -638,15 +632,41 @@
         }
         .operation-options {
           display: grid;
-          gap: 0;
-          margin-top: 4px;
+          grid-template-columns: auto auto minmax(0, 1fr);
+          gap: 0 8px;
+          margin-top: 2px;
         }
-        .contract-option {
-          justify-content: space-between;
-          column-gap: 6px;
+        .contract-option,
+        .m-fee {
+          display: contents;
+        }
+        .operation-options .m-switch {
+          grid-row: 1;
+          justify-self: start;
+          gap: 5px;
+          font-size: 13px;
+        }
+        .contract-option .m-switch {
+          grid-column: 1;
+        }
+        .m-fee .m-switch {
+          grid-column: 2;
+        }
+        .wide-copy {
+          display: none;
+        }
+        .contract-label::first-letter {
+          text-transform: uppercase;
+        }
+        .operation-options:has(#use-contracts:checked) {
+          grid-template-columns: minmax(130px, 0.9fr) minmax(0, 1.1fr);
+        }
+        .operation-options:has(#use-contracts:checked) .m-fee-amount {
+          grid-area: 2 / 2;
         }
         #contract-controls {
           width: 130px;
+          grid-area: 2 / 1;
         }
         .currency {
           font-size: 11px;
@@ -660,7 +680,8 @@
           font-size: 22px;
         }
         .m-fee-amount {
-          gap: 6px;
+          grid-area: 1 / 3;
+          gap: 4px;
           font-size: 11px;
           line-height: 1.2;
         }
@@ -768,10 +789,15 @@
           <div class="operation-options">
             <div class="contract-option">
               <label class="m-switch"
-                ><input id="use-contracts" type="checkbox" aria-controls="contract-controls" /><span
-                  aria-hidden="true"
-                ></span
-                >Usar varios contratos</label
+                ><input
+                  id="use-contracts"
+                  type="checkbox"
+                  aria-label="Usar varios contratos"
+                  aria-controls="contract-controls"
+                /><span class="m-switch-track" aria-hidden="true"></span
+                ><span class="contract-label"
+                  ><span class="wide-copy">Usar varios </span>contratos</span
+                ></label
               >
               <div id="contract-controls" class="quantity" hidden>
                 <button type="button" data-step="-1" aria-label="Restar un contrato">−</button>
@@ -790,10 +816,13 @@
             </div>
             <div class="m-fee">
               <label class="m-switch"
-                ><input id="pc-apply" type="checkbox" checked /><span aria-hidden="true"></span
+                ><input id="pc-apply" type="checkbox" aria-controls="fee-amount" checked /><span
+                  class="m-switch-track"
+                  aria-hidden="true"
+                ></span
                 >Comisión</label
               >
-              <label class="m-fee-amount"
+              <label id="fee-amount" class="m-fee-amount"
                 ><input
                   id="pc-fee"
                   type="text"
@@ -802,7 +831,9 @@
                   aria-describedby="fee-error"
                   inputmode="decimal"
                   autocomplete="off"
-                /><span>USD por contrato, al comprar y al vender</span></label
+                /><span title="USD por contrato, al comprar y al vender"
+                  >USD <span class="wide-copy">por contrato y </span>por lado</span
+                ></label
               >
             </div>
           </div>
@@ -909,6 +940,7 @@
         const apply = find('#pc-apply');
         const rows = find('.pc-cards');
         const keypad = find('#pc-keys');
+        const touchScreen = window.matchMedia('(hover: none) and (pointer: coarse)');
         const amount = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
           .format;
         const parse = (raw) =>
@@ -916,6 +948,7 @@
         const values = () => Array.from(rows.querySelectorAll('input'), (input) => input.value);
         let timer;
         let sequence = 0;
+        let keypadMode = 'auto';
 
         function addRow(value) {
           const row = find('.pc-card-template').content.firstElementChild.cloneNode(true);
@@ -1022,10 +1055,11 @@
               'Desglose de ' + input.value + ' %, resultado neto ' + total.textContent,
             );
             const detail = row.querySelector('.m-detail');
-            const expanded = ready && row.dataset.open === 'true';
-            toggle.setAttribute('aria-expanded', String(expanded));
-            detail.hidden = !expanded;
-            if (!ready) return;
+            if (!ready) {
+              detail.hidden = true;
+              toggle.setAttribute('aria-expanded', 'false');
+              return;
+            }
             const positionLabel = row.querySelector('.position-label');
             positionLabel.closest('tr').hidden = count === 1;
             positionLabel.textContent = 'Por ' + count + ' contratos';
@@ -1053,8 +1087,7 @@
             includeFee: apply.checked,
             multipleContracts: useContracts.checked,
             quantity: quantity.value,
-            keypad: !keypad.hidden,
-            expanded: Array.from(rows.children, (row) => row.dataset.open === 'true'),
+            keypadMode,
           };
           try {
             localStorage.setItem(storageKey, JSON.stringify(preferences));
@@ -1105,6 +1138,10 @@
           find('.pc-key-trigger').setAttribute('aria-expanded', String(open));
         }
 
+        function showPreferredPad() {
+          showPad(keypadMode === 'inline' || (keypadMode === 'auto' && touchScreen.matches));
+        }
+
         function applyAppearance() {
           document.documentElement.dataset.theme = theme.value;
           document.documentElement.dataset.alignment = alignment.value;
@@ -1125,21 +1162,16 @@
           fee.value = typeof settings.fee === 'string' ? settings.fee : fee.defaultValue;
           quantity.value = typeof settings.quantity === 'string' ? settings.quantity : quantity.defaultValue;
           rows.replaceChildren();
-          rates.forEach((value, index) => {
-            const input = addRow(value);
-            const expanded = Array.isArray(settings.expanded)
-              ? settings.expanded[index] === true
-              : index === 0;
-            input.closest('.m-row').dataset.open = String(expanded);
-          });
-          showPad(settings.keypad === true);
+          rates.forEach(addRow);
+          keypadMode = settings.keypadMode ?? (settings.keypad === true ? 'inline' : 'auto');
+          showPreferredPad();
           render();
         }
 
         function focusEntry() {
-          if (document.visibilityState === 'visible' && document.activeElement !== base) {
-            base.focus();
-          }
+          if (document.visibilityState !== 'visible') return;
+          showPreferredPad();
+          if (document.activeElement !== base) base.focus();
         }
 
         find('.m-work').addEventListener('input', changed);
@@ -1184,8 +1216,30 @@
           changed();
         });
         find('.pc-key-trigger').addEventListener('click', () => {
-          showPad(keypad.hidden);
+          keypadMode = keypad.hidden ? 'inline' : 'native';
+          showPreferredPad();
+          if (keypadMode === 'inline') {
+            if (document.activeElement === base) base.blur();
+            base.focus();
+          }
           save();
+        });
+        base.addEventListener('click', () => {
+          if (keypadMode !== 'auto' || keypad.hidden) return;
+          const { selectionStart, selectionEnd, selectionDirection } = base;
+          showPad(false);
+          // iOS needs a focus change during the tap to present its decimal keyboard.
+          base.blur();
+          base.focus();
+          base.setSelectionRange(selectionStart, selectionEnd, selectionDirection);
+        });
+        root.addEventListener('focusin', (event) => {
+          if (touchScreen.matches && event.target !== base && event.target.matches('input[inputmode]')) {
+            showPad(false);
+          }
+        });
+        base.addEventListener('focus', () => {
+          if (keypadMode === 'inline') showPad(true);
         });
         find('.pc-add').addEventListener('click', () => {
           const input = addRow('');
@@ -1197,9 +1251,9 @@
           if (!button || button.disabled) return;
           const row = button.closest('.m-row');
           if (button.matches('.m-detail-toggle')) {
-            row.dataset.open = String(row.dataset.open !== 'true');
-            render();
-            save();
+            const detail = row.querySelector('.m-detail');
+            detail.hidden = !detail.hidden;
+            button.setAttribute('aria-expanded', String(!detail.hidden));
             return;
           }
           if (!button.matches('.m-remove') || rows.childElementCount < 2) return;
