@@ -660,6 +660,7 @@
                 aria-controls="pc-keys"
                 aria-expanded="false"
                 aria-label="Teclado para el valor inicial"
+                hidden
               >
                 Teclado
               </button>
@@ -685,6 +686,11 @@
                 <option value="bottom">Abajo</option>
               </select>
             </div>
+            <label class="m-switch">
+              <input type="checkbox" id="enable-keypad" aria-controls="pc-keys" />
+              <span class="m-switch-track" aria-hidden="true"></span>
+              Usar teclado de la calculadora
+            </label>
             <button type="button" id="reset-preferences">Restablecer preferencias</button>
           </section>
           <div class="m-input">
@@ -733,13 +739,13 @@
             </div>
             <div class="m-fee">
               <label class="m-switch"
-                ><input id="pc-apply" type="checkbox" aria-controls="fee-amount" checked /><span
+                ><input id="pc-apply" type="checkbox" aria-controls="fee-amount" /><span
                   class="m-switch-track"
                   aria-hidden="true"
                 ></span
                 ><span>Comisión<small class="fee-unit" aria-hidden="true">por contrato</small></span></label
               >
-              <label id="fee-amount" class="m-fee-amount"
+              <label id="fee-amount" class="m-fee-amount" hidden
                 ><input
                   id="pc-fee"
                   type="text"
@@ -747,6 +753,7 @@
                   aria-label="Comisión total en dólares por contrato, incluida la compra y la venta"
                   aria-describedby="fee-error"
                   inputmode="decimal"
+                  disabled
                   autocomplete="off"
               /></label>
             </div>
@@ -846,13 +853,16 @@
         const apply = find('#pc-apply');
         const rows = find('.pc-cards');
         const keypad = find('#pc-keys');
+        const keypadTrigger = find('.pc-key-trigger');
+        const enableKeypad = find('#enable-keypad');
+        const firstVisitDefaults = { includeFee: false, keypadMode: 'off' };
         const touchScreen = window.matchMedia('(hover: none) and (pointer: coarse)');
         const amount = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
           .format;
         const values = () => Array.from(rows.querySelectorAll('input'), (input) => input.value);
         let timer;
         let sequence = 0;
-        let keypadMode = 'auto';
+        let keypadMode = firstVisitDefaults.keypadMode;
 
         function addRow(value) {
           const row = find('.pc-card-template').content.firstElementChild.cloneNode(true);
@@ -1030,21 +1040,30 @@
               return { ...legacy, ...savedPreferences };
             }
             const previousRates = readSavedJSON('calc_percentages');
+            const previousFee = localStorage.getItem('calc_commission');
+            const previousIncludeFee = localStorage.getItem('calc_show_commission');
+            const previousKeypad = localStorage.getItem('calc_use_numpad');
+            if (
+              [legacy.alignment, previousRates, previousFee, previousIncludeFee, previousKeypad].every(
+                (value) => value === null,
+              )
+            ) {
+              return firstVisitDefaults;
+            }
             if (Array.isArray(previousRates)) {
               legacy.rates = previousRates
                 .filter(Number.isFinite)
                 .map((value) => String(value).replace('.', ','));
             }
-            const previousFee = localStorage.getItem('calc_commission');
             if (previousFee !== null) {
               const cents = toCents(previousFee);
               if (Number.isFinite(cents)) legacy.fee = display(cents).replace(/\./g, '');
             }
-            legacy.includeFee = localStorage.getItem('calc_show_commission') !== 'false';
-            legacy.keypad = localStorage.getItem('calc_use_numpad') === 'true';
+            legacy.includeFee = previousIncludeFee !== 'false';
+            legacy.keypad = previousKeypad === 'true';
             return legacy;
           } catch {
-            return {};
+            return firstVisitDefaults;
           }
         }
 
@@ -1056,10 +1075,12 @@
         function showPad(open) {
           keypad.hidden = !open;
           base.inputMode = open ? 'none' : 'decimal';
-          find('.pc-key-trigger').setAttribute('aria-expanded', String(open));
+          keypadTrigger.setAttribute('aria-expanded', String(open));
         }
 
         function showPreferredPad() {
+          enableKeypad.checked = keypadMode !== 'off';
+          keypadTrigger.hidden = !enableKeypad.checked;
           showPad(keypadMode === 'inline' || (keypadMode === 'auto' && touchScreen.matches));
         }
 
@@ -1074,7 +1095,7 @@
             settings.rates.length &&
             settings.rates.every((value) => typeof value === 'string')
               ? settings.rates
-              : ['12,5', '35', '1,24'];
+              : ['10', '20', '35'];
           theme.value = ['dark', 'system'].includes(settings.theme) ? settings.theme : 'light';
           alignment.value = ['center', 'bottom'].includes(settings.alignment) ? settings.alignment : 'top';
           applyAppearance();
@@ -1095,13 +1116,19 @@
           if (document.activeElement !== base) base.focus();
         }
 
-        find('.m-work').addEventListener('input', changed);
+        find('.m-work').addEventListener('input', (event) => {
+          if (!preferencesPanel.contains(event.target)) changed();
+        });
         const settingsToggle = find('#settings-toggle');
         settingsToggle.addEventListener('click', () => {
           preferencesPanel.hidden = !preferencesPanel.hidden;
           settingsToggle.setAttribute('aria-expanded', String(!preferencesPanel.hidden));
         });
-        preferencesPanel.addEventListener('change', () => {
+        preferencesPanel.addEventListener('change', (event) => {
+          if (event.target === enableKeypad) {
+            keypadMode = enableKeypad.checked ? 'inline' : 'off';
+            showPreferredPad();
+          }
           applyAppearance();
           save();
         });
@@ -1120,7 +1147,7 @@
           } catch {
             // Reset the current page even when browser storage is unavailable.
           }
-          applyPreferences({});
+          applyPreferences(firstVisitDefaults);
         });
         find('.pc-clear').addEventListener('click', () => {
           base.value = '';
@@ -1136,7 +1163,7 @@
           );
           changed();
         });
-        find('.pc-key-trigger').addEventListener('click', () => {
+        keypadTrigger.addEventListener('click', () => {
           keypadMode = keypad.hidden ? 'inline' : 'native';
           showPreferredPad();
           if (keypadMode === 'inline') {
