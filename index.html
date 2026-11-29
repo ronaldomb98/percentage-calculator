@@ -25,6 +25,10 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650&amp;display=swap"
     />
     <style>
+      html,
+      body {
+        touch-action: manipulation;
+      }
       body {
         margin: 0;
       }
@@ -100,42 +104,24 @@
         width: calc(100% - 80px);
         margin-inline: auto;
       }
-      .m-nav-inner,
-      .m-name {
+      .entry-toolbar {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
-      }
-      .m-nav {
-        border-bottom: 1px solid var(--rule);
-      }
-      .m-nav-inner {
-        min-height: 66px;
         flex-wrap: wrap;
-        row-gap: 0;
-      }
-      .m-name {
-        justify-content: start;
-        gap: 11px;
-      }
-      .m-mark {
-        font-size: 30px;
-        font-weight: 650;
-        line-height: 1;
-        letter-spacing: -0.09em;
-        color: var(--accent);
+        gap: 0 8px;
+        margin-bottom: 4px;
       }
       h1 {
-        font-size: 18px;
-        line-height: 1.15;
-        font-weight: 550;
+        font-size: 22px;
+        line-height: 1.2;
+        font-weight: 600;
         letter-spacing: -0.045em;
       }
       .nav-actions {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 10px;
         margin-inline-start: auto;
       }
       .nav-actions button {
@@ -175,15 +161,7 @@
         font-size: 13px;
       }
       .m-work {
-        padding: 39px 0 42px;
-      }
-      .m-primary-label {
-        display: block;
-        width: fit-content;
-        font-size: 19px;
-        letter-spacing: -0.05em;
-        font-weight: 550;
-        margin: 0 0 10px;
+        padding: 20px 0 38px;
       }
       .m-input {
         display: flex;
@@ -223,13 +201,6 @@
         height: 52px;
         flex: none;
       }
-      .m-fee {
-        display: flex;
-        align-items: center;
-        gap: 2px 14px;
-        flex-wrap: wrap;
-        margin-top: 0;
-      }
       .m-switch {
         display: flex;
         align-items: center;
@@ -251,6 +222,7 @@
       }
       .m-switch-track {
         position: relative;
+        flex: none;
         width: 28px;
         height: 17px;
         border: 1px solid var(--muted);
@@ -279,12 +251,15 @@
         outline: 2px solid var(--focus);
         outline-offset: 2px;
       }
-      .m-fee-amount {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 13px;
+      .fee-unit,
+      .fee-basis {
+        display: block;
+        font-size: 11px;
+        line-height: 1.25;
         color: var(--muted);
+      }
+      .m-switch:has(input:not(:checked)) .fee-unit {
+        display: none;
       }
       #pc-fee {
         width: 81px;
@@ -310,13 +285,7 @@
         min-height: 44px;
       }
       .m-results {
-        margin-top: 20px;
-      }
-      h2 {
-        font-size: 23px;
-        line-height: 1.2;
-        letter-spacing: -0.055em;
-        font-weight: 600;
+        margin-top: 16px;
       }
       .pc-add {
         color: var(--accent);
@@ -339,7 +308,6 @@
         font-size: 12px;
         font-weight: 500;
         color: var(--muted);
-        margin-top: 9px;
         padding: 3px 4px 9px 0;
         border-bottom: 1px solid var(--rule);
       }
@@ -512,17 +480,19 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 4px 26px;
-        margin-top: 9px;
+        gap: 4px 28px;
+        margin-top: 8px;
       }
-      .contract-option {
+      .contract-option,
+      .m-fee {
         display: flex;
         align-items: center;
-        gap: 6px 12px;
-        flex-wrap: wrap;
+        gap: 8px;
+        min-width: 0;
+        max-width: 100%;
       }
       #contract-controls {
-        width: 140px;
+        min-width: 0;
         min-height: 44px;
       }
       .currency {
@@ -548,12 +518,14 @@
         opacity: 0.45;
       }
       #contracts {
-        min-width: 0;
-        width: 100%;
+        box-sizing: content-box;
+        min-width: 1ch;
+        width: calc(var(--digits, 1ch) + 0.22em);
+        padding: 0 4px;
         min-height: 44px;
         background: transparent;
         border: 0;
-        font-size: 19px;
+        font-size: 18px;
         text-align: center;
         font-variant-numeric: tabular-nums;
       }
@@ -569,31 +541,16 @@
       }
       @container (max-width: 600px) {
         .m-width {
-          width: calc(100% - 32px);
-        }
-        .m-nav-inner {
-          min-height: 54px;
-        }
-        .m-name {
-          gap: 7px;
-        }
-        .m-mark {
-          font-size: 24px;
+          width: calc(100% - 24px);
         }
         h1 {
-          font-size: 16px;
+          font-size: 18px;
         }
-        .pc-key-trigger {
+        .nav-actions button {
           min-width: 44px;
         }
         .m-work {
-          padding: 25px 0 27px;
-          padding-top: 18px;
-        }
-        .m-primary-label {
-          font-size: 14px;
-          margin-bottom: 8px;
-          letter-spacing: -0.035em;
+          padding: 4px 0 24px;
         }
         .m-input {
           min-height: 50px;
@@ -603,13 +560,9 @@
           padding: 7px 0 7px 8px;
         }
         .m-results {
-          margin-top: 18px;
-        }
-        h2 {
-          font-size: 20px;
+          margin-top: 12px;
         }
         .m-legend {
-          margin-top: 10px;
           font-size: 11px;
         }
         .m-row-head {
@@ -631,42 +584,16 @@
           font-size: clamp(18px, 5.3cqw, 26px);
         }
         .operation-options {
-          display: grid;
-          grid-template-columns: auto auto minmax(0, 1fr);
-          gap: 0 8px;
-          margin-top: 2px;
+          gap: 2px 5px;
+          margin-top: 6px;
         }
         .contract-option,
         .m-fee {
-          display: contents;
+          gap: 4px;
         }
         .operation-options .m-switch {
-          grid-row: 1;
-          justify-self: start;
           gap: 5px;
           font-size: 13px;
-        }
-        .contract-option .m-switch {
-          grid-column: 1;
-        }
-        .m-fee .m-switch {
-          grid-column: 2;
-        }
-        .wide-copy {
-          display: none;
-        }
-        .contract-label::first-letter {
-          text-transform: uppercase;
-        }
-        .operation-options:has(#use-contracts:checked) {
-          grid-template-columns: minmax(130px, 0.9fr) minmax(0, 1.1fr);
-        }
-        .operation-options:has(#use-contracts:checked) .m-fee-amount {
-          grid-area: 2 / 2;
-        }
-        #contract-controls {
-          width: 130px;
-          grid-area: 2 / 1;
         }
         .currency {
           font-size: 11px;
@@ -677,18 +604,13 @@
           font-size: 18px;
         }
         #contracts {
-          font-size: 22px;
-        }
-        .m-fee-amount {
-          grid-area: 1 / 3;
-          gap: 4px;
-          font-size: 11px;
-          line-height: 1.2;
+          font-size: 17px;
+          padding-inline: 3px;
         }
         #pc-fee {
-          width: 57px;
-          padding: 7px;
-          flex: none;
+          width: 54px;
+          padding: 6px;
+          text-align: center;
         }
         .m-legend,
         .m-row-head {
@@ -723,50 +645,44 @@
   </head>
   <body>
     <div id="escenarios-trading">
-      <header class="m-nav">
-        <div class="m-width m-nav-inner">
-          <div class="m-name">
-            <span class="m-mark" aria-hidden="true">%</span>
-            <h1>Calculadora de trading</h1>
-          </div>
-          <div class="nav-actions">
-            <button
-              type="button"
-              class="pc-key-trigger"
-              aria-controls="pc-keys"
-              aria-expanded="false"
-              aria-label="Teclado para el valor inicial"
-            >
-              Teclado
-            </button>
-            <button type="button" id="settings-toggle" aria-controls="preferences" aria-expanded="false">
-              Ajustes
-            </button>
-          </div>
-        </div>
-        <section class="m-width preferences" id="preferences" aria-label="Ajustes" hidden>
-          <div class="preference-field">
-            <label for="theme">Tema</label>
-            <select id="theme">
-              <option value="light">Claro</option>
-              <option value="dark">Oscuro</option>
-              <option value="system">Sistema</option>
-            </select>
-          </div>
-          <div class="preference-field">
-            <label for="alignment">Posición del contenido</label>
-            <select id="alignment">
-              <option value="top">Arriba</option>
-              <option value="center">Centro</option>
-              <option value="bottom">Abajo</option>
-            </select>
-          </div>
-          <button type="button" id="reset-preferences">Restablecer preferencias</button>
-        </section>
-      </header>
       <main class="m-width m-work">
         <section aria-label="Datos de la operación">
-          <label for="pc-base" class="m-primary-label">Entrada por contrato</label>
+          <div class="entry-toolbar">
+            <h1><label for="pc-base">Entrada por contrato</label></h1>
+            <div class="nav-actions">
+              <button
+                type="button"
+                class="pc-key-trigger"
+                aria-controls="pc-keys"
+                aria-expanded="false"
+                aria-label="Teclado para el valor inicial"
+              >
+                Teclado
+              </button>
+              <button type="button" id="settings-toggle" aria-controls="preferences" aria-expanded="false">
+                Ajustes
+              </button>
+            </div>
+          </div>
+          <section class="preferences" id="preferences" aria-label="Ajustes" hidden>
+            <div class="preference-field">
+              <label for="theme">Tema</label>
+              <select id="theme">
+                <option value="light">Claro</option>
+                <option value="dark">Oscuro</option>
+                <option value="system">Sistema</option>
+              </select>
+            </div>
+            <div class="preference-field">
+              <label for="alignment">Posición del contenido</label>
+              <select id="alignment">
+                <option value="top">Arriba</option>
+                <option value="center">Centro</option>
+                <option value="bottom">Abajo</option>
+              </select>
+            </div>
+            <button type="button" id="reset-preferences">Restablecer preferencias</button>
+          </section>
           <div class="m-input">
             <input
               id="pc-base"
@@ -794,10 +710,7 @@
                   type="checkbox"
                   aria-label="Usar varios contratos"
                   aria-controls="contract-controls"
-                /><span class="m-switch-track" aria-hidden="true"></span
-                ><span class="contract-label"
-                  ><span class="wide-copy">Usar varios </span>contratos</span
-                ></label
+                /><span class="m-switch-track" aria-hidden="true"></span>Contratos</label
               >
               <div id="contract-controls" class="quantity" hidden>
                 <button type="button" data-step="-1" aria-label="Restar un contrato">−</button>
@@ -820,21 +733,18 @@
                   class="m-switch-track"
                   aria-hidden="true"
                 ></span
-                >Comisión</label
+                ><span>Comisión<small class="fee-unit" aria-hidden="true">por contrato</small></span></label
               >
               <label id="fee-amount" class="m-fee-amount"
                 ><input
                   id="pc-fee"
                   type="text"
                   value="0,65"
-                  aria-label="Comisión en dólares por contrato y por lado"
+                  aria-label="Comisión total en dólares por contrato, incluida la compra y la venta"
                   aria-describedby="fee-error"
                   inputmode="decimal"
                   autocomplete="off"
-                /><span title="USD por contrato, al comprar y al vender"
-                  >USD <span class="wide-copy">por contrato y </span>por lado</span
-                ></label
-              >
+              /></label>
             </div>
           </div>
           <p id="contract-error" class="pc-error quantity-error" hidden>
@@ -844,8 +754,7 @@
             Escribe la comisión por contrato, con hasta dos decimales.
           </p>
         </section>
-        <section class="m-results" aria-labelledby="m-result-title">
-          <h2 id="m-result-title">Escenarios de salida</h2>
+        <section class="m-results" aria-label="Escenarios de salida">
           <div class="m-legend">
             <span>Variación</span><span>Salida por contrato</span><span>Resultado neto</span>
           </div>
@@ -891,20 +800,10 @@
                   <td data-money="entry"></td>
                   <td data-money="exit"></td>
                 </tr>
-                <tr>
+                <tr class="cash">
                   <th scope="row" class="position-label"></th>
                   <td data-money="purchase"></td>
                   <td data-money="sale"></td>
-                </tr>
-                <tr class="fees-row">
-                  <th scope="row">Comisión</th>
-                  <td data-money="buyFee"></td>
-                  <td data-money="sellFee"></td>
-                </tr>
-                <tr class="cash">
-                  <th scope="row" class="cash-label">Con comisión</th>
-                  <td data-money="paid"></td>
-                  <td data-money="received"></td>
                 </tr>
               </tbody>
             </table>
@@ -914,7 +813,7 @@
                 <dd data-money="gross"></dd>
               </div>
               <div>
-                <dt>Comisiones totales</dt>
+                <dt>Comisión total<small class="fee-basis"></small></dt>
                 <dd data-money="fees"></dd>
               </div>
               <div class="net">
@@ -991,12 +890,12 @@
           const unitFee = apply.checked ? toCents(fee.value) : 0;
           const count = contractCount();
           const purchase = entry * count;
-          const sideFee = unitFee * count;
-          const paid = purchase + sideFee;
+          const totalFee = unitFee * count;
           const validCount = Number.isFinite(count);
           const validEntry = Number.isFinite(entry) && entry > 0;
           const validFee = Number.isFinite(unitFee);
           find('#contract-controls').hidden = !useContracts.checked;
+          quantity.style.setProperty('--digits', Math.max(1, quantity.value.length) + 'ch');
           quantity.disabled = !useContracts.checked;
           fee.disabled = !apply.checked;
           find('.m-fee-amount').hidden = !apply.checked;
@@ -1022,21 +921,15 @@
             remove.disabled = rows.children.length === 1;
             const exit = validRate && validEntry ? Math.round((entry * (100 + pct)) / 100) : NaN;
             const sale = exit * count;
-            const received = sale - sideFee;
             const gross = sale - purchase;
-            const net = received - paid;
-            const fees = -2 * sideFee;
+            const net = gross - totalFee;
             const numbers = {
               entry,
               exit,
               purchase,
               sale,
-              buyFee: sideFee,
-              sellFee: -sideFee,
-              paid,
-              received,
               gross,
-              fees,
+              fees: -totalFee,
               net,
             };
             const ready =
@@ -1063,11 +956,15 @@
             const positionLabel = row.querySelector('.position-label');
             positionLabel.closest('tr').hidden = count === 1;
             positionLabel.textContent = 'Por ' + count + ' contratos';
-            row.querySelector('.cash-label').textContent = apply.checked ? 'Total con comisión' : 'Total';
-            row.querySelector('.fees-row').hidden = !apply.checked;
+            detail.querySelector('.fee-basis').textContent = apply.checked
+              ? display(unitFee) +
+                ' USD × ' +
+                count.toLocaleString('es-CO') +
+                (count === 1 ? ' contrato' : ' contratos')
+              : 'Desactivada';
             for (const cell of detail.querySelectorAll('[data-money]')) {
               const key = cell.dataset.money;
-              cell.textContent = display(numbers[key], ['buyFee', 'gross', 'net'].includes(key));
+              cell.textContent = display(numbers[key], key === 'gross' || key === 'net');
             }
             notes.push(input.value + ' %, resultado neto ' + total.textContent + ' dólares');
           });
@@ -1115,9 +1012,8 @@
             }
             const previousFee = localStorage.getItem('calc_commission');
             if (previousFee !== null) {
-              // The old fee was a single amount. The trading form charges separately on each side.
               const cents = toCents(previousFee);
-              if (Number.isFinite(cents)) legacy.fee = display(Math.round(cents / 2)).replace(/\./g, '');
+              if (Number.isFinite(cents)) legacy.fee = display(cents).replace(/\./g, '');
             }
             legacy.includeFee = localStorage.getItem('calc_show_commission') !== 'false';
             legacy.keypad = localStorage.getItem('calc_use_numpad') === 'true';
