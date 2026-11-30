@@ -743,14 +743,14 @@
                   class="m-switch-track"
                   aria-hidden="true"
                 ></span
-                ><span>Comisión<small class="fee-unit" aria-hidden="true">por contrato</small></span></label
+                ><span>Comisión<small class="fee-unit" aria-hidden="true">por lado</small></span></label
               >
               <label id="fee-amount" class="m-fee-amount" hidden
                 ><input
                   id="pc-fee"
                   type="text"
                   value="0,65"
-                  aria-label="Comisión total en dólares por contrato, incluida la compra y la venta"
+                  aria-label="Comisión en USD por contrato y por lado, al comprar y al vender"
                   aria-describedby="fee-error"
                   inputmode="decimal"
                   disabled
@@ -762,7 +762,7 @@
             Ingresa una cantidad entera de contratos mayor que cero.
           </p>
           <p id="fee-error" class="pc-error pc-fee-error" hidden>
-            Escribe la comisión por contrato, con hasta dos decimales.
+            Escribe la comisión de un lado por contrato, con hasta dos decimales.
           </p>
         </section>
         <section class="m-results" aria-label="Escenarios de salida">
@@ -818,6 +818,11 @@
                   <th scope="row" class="position-label"></th>
                   <td data-money="purchase"></td>
                   <td data-money="sale"></td>
+                </tr>
+                <tr class="side-fees" hidden>
+                  <th scope="row">Comisión</th>
+                  <td data-money="feePerSide"></td>
+                  <td data-money="feePerSide"></td>
                 </tr>
               </tbody>
             </table>
@@ -907,21 +912,23 @@
           const denominator = 100n * 10n ** BigInt(fraction.length);
           return numerator >= -denominator ? { numerator, denominator } : null;
         }
-        function minimumSaleCents(entry, unitFee, target) {
+        function minimumSaleCents(entry, roundTripFeePerContract, target) {
           const { numerator, denominator } = target;
           const scaled = BigInt(entry) * (denominator + numerator);
           // Round the sale price up to the first cent that meets the net target.
-          return Number((scaled + denominator - 1n) / denominator + BigInt(unitFee));
+          return Number((scaled + denominator - 1n) / denominator + BigInt(roundTripFeePerContract));
         }
         function render(speak = false) {
           const entry = toCents(base.value);
-          const unitFee = apply.checked ? toCents(fee.value) : 0;
+          const feePerContractPerSide = apply.checked ? toCents(fee.value) : 0;
+          const roundTripFeePerContract = 2 * feePerContractPerSide;
           const count = contractCount();
           const purchase = entry * count;
-          const totalFee = unitFee * count;
+          const feePerSide = feePerContractPerSide * count;
+          const totalFee = roundTripFeePerContract * count;
           const validCount = Number.isFinite(count);
           const validEntry = Number.isFinite(entry) && entry > 0;
-          const validFee = Number.isFinite(unitFee);
+          const validFee = Number.isSafeInteger(roundTripFeePerContract);
           find('#contract-controls').hidden = !useContracts.checked;
           quantity.style.setProperty('--digits', Math.max(1, quantity.value.length) + 'ch');
           quantity.disabled = !useContracts.checked;
@@ -947,7 +954,10 @@
             const remove = row.querySelector('.m-remove');
             remove.setAttribute('aria-label', 'Quitar porcentaje ' + (index + 1));
             remove.disabled = rows.children.length === 1;
-            const exit = validRate && validEntry && validFee ? minimumSaleCents(entry, unitFee, target) : NaN;
+            const exit =
+              validRate && validEntry && validFee
+                ? minimumSaleCents(entry, roundTripFeePerContract, target)
+                : NaN;
             const sale = exit * count;
             const gross = sale - purchase;
             const net = gross - totalFee;
@@ -956,6 +966,7 @@
               exit,
               purchase,
               sale,
+              feePerSide,
               gross,
               fees: -totalFee,
               net,
@@ -989,11 +1000,13 @@
             const positionLabel = row.querySelector('.position-label');
             positionLabel.closest('tr').hidden = count === 1;
             positionLabel.textContent = 'Por ' + count + ' contratos';
+            detail.querySelector('.side-fees').hidden = !apply.checked;
             detail.querySelector('.fee-basis').textContent = apply.checked
-              ? display(unitFee) +
+              ? display(feePerContractPerSide) +
                 ' USD × ' +
                 count.toLocaleString('es-CO') +
-                (count === 1 ? ' contrato' : ' contratos')
+                (count === 1 ? ' contrato' : ' contratos') +
+                ' × 2 lados'
               : 'Desactivada';
             for (const cell of detail.querySelectorAll('[data-money]')) {
               const key = cell.dataset.money;
